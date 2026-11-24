@@ -1318,6 +1318,9 @@ function assignMissions(){
 function misEvent(pi, key){
   if (!secretMode || gameOver) return;
   const p = players[pi]; if (!p || !p.misT || p.misDone || p.misT.k !== key) return;
+  // v78 fix: страховка — миссия «Марафон» не может продвинуться дальше фактического
+  // числа пройденных кругов (защита от дублей вызовов и «поехавшего» счётчика)
+  if (key === 'lap' && (p.misProg||0) + 1 > (p.laps||0)) return;
   p.misProg = (p.misProg||0) + 1;
   if (p.misProg >= p.misT.n){
     p.misDone = true;
@@ -2639,7 +2642,14 @@ function winGame(p){
   p.pos = finishIdx;
   const fc = document.querySelector('.cell.finish');
   if (fc) fc.classList.add('won');
-  log(keyMode ? ('🔑 '+p.name+' собрал все три ключа и добрался до Финиша — ПОБЕДА!') : ('\u{1F3C6} '+p.name+' набрал '+p.sum+' — ПОБЕДА!'), 'win');
+  // v78 fix: в режиме 🎯 «Тайные цели» сумма для победы не используется —
+  // строка о победе берётся из миссии, а не из счёта
+  let winMsg;
+  if (keyMode) winMsg = '🔑 '+p.name+' собрал все три ключа и добрался до Финиша — ПОБЕДА!';
+  else if (secretMode && p.misDone) winMsg = null; // строка миссии уже записана в misEvent
+  else if (secretMode) winMsg = '🏆 '+p.name+' — ПОБЕДА! (соперники выбыли или сдались)';
+  else winMsg = '\u{1F3C6} '+p.name+' набрал '+p.sum+' — ПОБЕДА!';
+  if (winMsg) log(winMsg, 'win');
   if(p && !p.isBot){ try{ metaGain('chest'); log('📦 '+p.name+': сундук за победу добавлен в копилку мета-наград! Откройте его после окончания партии во вкладке «🎒 Инвентарь».', 'win'); }catch(e){} }
   showResults(players.indexOf(p));
   updateUI();
@@ -2703,8 +2713,11 @@ function movePlayerLogic(p, pi, steps){
     const passPos = (oldPos + s) % PATH_VALUES.length;
     // (бонус за проход мимо Полиции удалён в v24)
     // Passed Start = lap bonus
-    misEvent(pi,'lap'); pst(pi,'lap',1);
+    // v78 fix: круг и миссия «Марафон» считаются ТОЛЬКО при пересечении Старт,
+    // а не на каждой пройденной клетке (раньше за ход на 7 клеток прогресс рос на 6)
     if (passPos === 0){
+      p.laps = (p.laps||0) + 1;
+      misEvent(pi,'lap'); pst(pi,'lap',1);
       if (p.sum < goalSum()){
         p.sum += 300; if (econCred) p.cred = (p.cred||0)+15;
         log('🏁 '+p.name+' прошёл круг от Старт до Старт: +300 очков (сумма '+p.sum+')', 'win');
@@ -2795,6 +2808,9 @@ function movePlayerLogic(p, pi, steps){
     }
   } else if (val === "Старт"){
     log(p.name+' остановился на Старте');
+    // v78 fix: круг по миссии «Марафон» теперь засчитывается и при остановке на Старте
+    p.laps = (p.laps||0) + 1;
+    misEvent(pi,'lap');
     pst(pi,'start',1); pst(pi,'lap',1);
     handleStartCell(pi);
   } else if (val === "Влияние"){
