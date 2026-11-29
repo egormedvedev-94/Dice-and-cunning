@@ -36,15 +36,12 @@
   .page.active { display: flex; }
 
   .app-grid { display: grid; grid-template-columns: 348px minmax(0,1fr) 348px; gap: 22px; align-items: start; }
-  @media (max-width: 920px) {
-    .app-grid { grid-template-columns: 1fr; }
-    #leftCol { position: static; }
-    #playersCard .players { max-height: none; overflow: visible; }
-  }
+  @media (max-width: 920px) { .app-grid { grid-template-columns: 1fr; } }
 
-  /* Панель «Игроки» — левая колонка, карточка прилипает при прокрутке */
-  #leftCol { position: sticky; top: 10px; }
-  #playersCard .players { max-height: min(62vh, 680px); overflow-y: auto; }
+  /* Панель «Игроки» — карточка в левой колонке */
+  #playersCard { position: sticky; top: 10px; }
+  #playersCard .players { max-height: calc(100vh - 160px); overflow-y: auto; }
+  @media (max-width: 920px) { #playersCard { position: static; } #playersCard .players { max-height: none; overflow: visible; } }
 
   .header-row { display: flex; align-items: center; justify-content: space-between; }
   h1 { font-size: 26px; letter-spacing: .5px; font-weight: 800; color: #4a3d2e; }
@@ -618,13 +615,6 @@
           <button data-b="3">3</button>
         </div>
       </div>
-      <div class="field" id="botDifficultyField" style="display:block">
-        <label>Сложность бота</label>
-        <div class="seg" id="botDiffSeg">
-          <button data-d="easy" class="active">Лёгкий</button>
-          <button data-d="hard">Сложный</button>
-        </div>
-      </div>
       <div class="field">
         <label>Сумма для победы</label>
         <input type="number" id="winSum" value="2000" min="100">
@@ -729,7 +719,7 @@
   <!-- ИГРА -->
   <div class="page active" id="page-game">
     <div class="app-grid">
-      <div id="leftCol">
+      <div class="left-col">
         <div class="card" id="playersCard">
           <h2>Игроки</h2>
           <div class="players" id="players"></div>
@@ -789,7 +779,7 @@
           </div>
           <button class="btn ghost" id="resetBtn">Сброс</button>
         </div>
-        <div id="pairPanel"></div>
+          <div id="pairPanel"></div>
 
         <div class="card chat-panel" id="chatPanel">
           <h2> Чат</h2>
@@ -879,7 +869,7 @@
 
 <details><summary>🧨 Разрушаемый Финиш</summary><div class="r-body"><p>У клетки Финиша появляется прочность 3/3 (видна на клетке). Урон наносят: недобор на Финише (−1) и каждый удар осады по Боссу (−1). При нуле прочности Финиш обрушивается: клетка переползает на случайную свободную числовую (мины и ловушки с неё снимаются), стоявшие на старом Финише уходят на Старт без бонуса, трон Босса рушится. Прочность восстанавливается до 3/3. Сочетается с любым режимом победы.</p></div></details>
 
-<details><summary>🎁 Загадочные предметы</summary><div class="r-body"><p>Каждые 8 ходов на случайной свободной числовой клетке (без мин и ловушек) появляется предмет — виден на поле. Наступивший игрок сразу его подбирает: 🍀 Клевер +200 очков · 🧰 Аптечка +25 HP · 🪙 Сундук +150 очков · 🎟 Набор жетонов +1 к броску (до +2) · 💣 Гремучая коробка −50 HP (при нуле — выбытие) · 🪞 Кривое зеркало: единоличный лидер теряет 100 очков · ❄️ Ледяная посылка: пропуск следующего хода · 🎲 Дублёр: бесплатный доп. бросок в этом ходу · 📈 Маяк тренда: следующая числовая клетка даст двойные очки · 🎩 Фокусник: +100 очков всем, кроме подборщика · 🕵️ Агент под прикрытием: обменяет вашу тайную цель с целью случайного соперника (выпадает только при включённых 🎯 Тайных целях; без них — просто +150 очков) · 💠 Жетон улучшения навыков: +50 к урону ваших мин (максимум +150, урон до 200 HP) или +5% к урону Заморозки (максимум +15% — удар до 20% от максимума HP). Предмет одноразовый, эффект объявляется в журнале. Сочетается с любым режимом победы.</p></div></details>
+<details><summary>🎁 Загадочные предметы</summary><div class="r-body"><p>Каждые 8 ходов на случайной свободной числовой клетке (без мин и ловушек) появляется предмет — виден на поле. Наступивший игрок сразу его подбирает: 🍀 Клевер +200 очков · 🧰 Аптечка +25 HP · 🪙 Сундук +150 очков · 🎟 Набор жетонов +1 к броску (до +2) · 💣 Гремучая коробка −50 HP (при нуле — выбытие) · 🪞 Кривое зеркало: единоличный лидер теряет 100 очков · ❄️ Ледяная посылка: пропуск следующего хода · 🎲 Дублёр: бесплатный доп. бросок в этом ходу · 📈 Маяк тренда: следующая числовая клетка даст двойные очки · 🎩 Фокусник: +100 очков всем, кроме подборщика · 🕵️ Агент под прикрытием: обменяет вашу тайную цель с целью случайного соперника (выпадает только при включённых 🎯 Тайных целях; без них — просто +150 очков) · 💠 Жетон улучшения навыков: +50 к урону ваших мин (максимум +150, урон до 200 HP) или +5% к урону Заморозки за жетон — цель теряет до 20% HP (максимум 15%). Предмет одноразовый, эффект объявляется в журнале. Сочетается с любым режимом победы.</p></div></details>
 
 <details><summary>🔑 Собери три ключа</summary><div class="r-body"><p>Режим победы: на поле появляются три ключа — на свободных числовых клетках. Наступивший игрок подбирает ключ на своей клетке. Собрав все три ключа, нужно добраться до клетки «Финиш» — победа засчитывается только там. Очковая цель в этом режиме не действует: очки начисляются как игровая механика (числовые клетки, Банкомат, конвертация в кредиты), но победы не дают. На Финише без трёх ключей — телепорт-наказание. Сундуки 📦 открываются только после окончания партии — во вкладке «🎒 Инвентарь»: 📦 деревянный открывается бесплатно, без ключа; 🧰 кованому и 👑 королевскому нужен 🔑 ключ, у каждого сундука свой ключ (один ключ открывает один сундук). Ключи теряются при возврате по клетке «Возврат» и при выбытии из игры — потерянные ключи рассыпаются по новым свободным клеткам, и гонка продолжается. Бейдж 🔑 показывает прогресс (N/3).</p></div></details>
 
@@ -929,7 +919,7 @@
           <li><b>💰 Блокировка</b> — временно лишает всех соперников возможности получать очки с числовых клеток на 3 хода.</li>
           <li><b>💴 Налог</b> — временно снимает по 100 очков у выбранного соперника каждый ход на протяжении 3 ходов. При повторной активации сумма списания удваивается (100 → 200 → 400 и т.д.), таймер обнуляется до 3 ходов.</li>
           <li><b>💣 Мина</b> — установить мину на числовую клетку. Соперник, наступивший на мину, теряет 50 HP (если у него нет Сапёра; 💠 жетоны улучшения навыков повышают урон ваших мин до +150 — максимум 200 HP). При 0 HP игрок выбывает: его мины снимаются, способности и шифр Защиты сбрасываются. Здоровье каждого игрока — 100 HP.</li>
-          <li><b>❄️ Заморозка</b> — заморозить выбранного соперника. Он пропускает следующий ход. Против владельца Защиты нужно угадать его шифр с одной попытки: не угадали — способность остаётся на панели, а владелец Защиты получает +100 очков.<br>🎒 Выбранная способность не срабатывает сразу — она попадает на панель способностей и активируется в любой ваш ход до броска кубиков.</li>
+          <li><b>❄️ Заморозка</b> — заморозить выбранного соперника. Он пропускает следующий ход и теряет 5% от максимума HP (жетоны 💠 добавляют по +5% урона, до 20%; при 0 HP — выбытие). Против владельца Защиты нужно угадать его шифр с одной попытки: не угадали — способность остаётся на панели, а владелец Защиты получает +100 очков.<br>🎒 Выбранная способность не срабатывает сразу — она попадает на панель способностей и активируется в любой ваш ход до броска кубиков.</li>
         </ul></div></details>
         <details><summary>🧾 Ревизор — против агрессивного Налога</summary><div class="r-body">
 🧾 Ревизор — способность из магазина (75 кр.) и честный ответ на агрессивный Налог. Активируется в свой ход до броска и даёт 3 хода защиты: пока Ревизор активен, любой Налог против вас не действует, а его инициатор сам начинает платить ту же сумму — зеркально, 3 хода.
@@ -990,7 +980,7 @@
 <details><summary>💳 Кредиты — валюта магазина</summary><div class="r-body"><p>Кредиты — отдельный кошелёк для покупок: очки победы при покупках не тратятся. Налог и Штраф Полиции на кредиты не влияют — они бьют только по сумме; Блокировка тоже не трогает кредиты, но на срок действия закрывает магазин.</p><p><b>Заработок:</b> +3 кр. за каждый ход партии (всем живым игрокам), +15 за пройденный круг и за попадание на Старт своим ходом, +15 за подрыв соперника на вашей мине (+25 — если подрыв выбил игрока), +20 за успешный блок Защитой, +12 за взлом шифра Защиты, +10 за выход из Полиции дублем, +10 за инициативу в свой ход.</p><p><b>Контракты</b> платят +30…+40 кр., <b>разовые достижения</b> — +20…+30 кр. Старт — 40 кр. у каждого.</p><p><b>Цены магазина:</b> Жетон хода 25, Мина и Жетон освобождения 30, Аптечка 35, Заморозка и Ловушка 45, Налог/Возврат 50, Вклад 60, Сапёр и Точный шаг 60, Защита и Блокировка 65, Ревизор 75, Фин. Ловкость 85. За партию набирается 300–450 кр. — хватает на 4–6 покупок.</p></div></details>
         <div class="r-group"><h3>⚙️ Дополнительно</h3>
         <details><summary>🎭 Выбор пары кубиков и отмена броска</summary><div class="r-body"><p>Тумблер в настройках (⚙). При двух разных кубиках (не дубль) игрок-человек выбирает дистанцию: первый кубик, второй кубик или их сумма. Жетоны «+1» добавляются к выбранной дистанции как обычно. Боты идут на сумму. Бросок можно отменить — очко действия возвращается, но не более 1 отмены за ход: счётчик обнуляется в начале каждого хода. Панель выбора появляется под панелью «Игроки» — клетки пути остаются видимыми и доступными.</p></div></details>
-        <details><summary>🤖 Боты в игре</summary><div class="r-body"><p>В окне настроек (значок ⚙️) выберите, сколько ботов добавить — 0, 1, 2 или 3. Ботов может быть столько же, сколько игроков: все места могут занять боты — включится режим наблюдателя, первый ход бота запустится автоматически, а кнопки хода у ботов заблокированы. Боты занимают последние места в списке и ходят по очереди автоматически; ноль ботов — обычная партия по кругу. Доступны два уровня сложности, общие для всех ботов.<br><b>Сложный бот</b> играет в магазин по своей стратегии: покупает 🗝 Жетон освобождения при задержании, 🧰 Аптечку при ранениях (75 HP и меньше), ❄️ Заморозку или ↩️ Возврат, когда соперник близок к победе, 🛡 Сапёра, если на поле есть чужие мины, 💣 Мину «на будущее» и 🛡 Защиту в опасной ситуации. Лёгкий бот ставит шифр и угадывает чужой случайно; сложный бот запоминает свои неудачные попытки и не повторяет их, а свой шифр меняет после первой атаки на него. При большом запасе очков — 💴 Налог или 💰 Блокировка. Бот отвечает на Налог 🧾 Ревизором: купит его, если под Налогом, и активирует — Налог снимется, инициатор заплатит зеркально. На сложном уровне бот может взять Ревизора и упреждающе, если чьё-то накопление Налога достигло 200. Бот играет на кредиты с резервом 15 кр. и делает максимум одну покупку за ход.</p></div></details>
+        <details><summary>🤖 Боты в игре</summary><div class="r-body"><p>В окне настроек (значок ⚙️) выберите, сколько ботов добавить — 0, 1, 2 или 3. Ботов может быть столько же, сколько игроков: все места могут занять боты — включится режим наблюдателя, первый ход бота запустится автоматически, а кнопки хода у ботов заблокированы. Боты занимают последние места в списке и ходят по очереди автоматически; ноль ботов — обычная партия по кругу. Все боты играют на сложном уровне.<br><b>Сложный бот</b> играет в магазин по своей стратегии: покупает 🗝 Жетон освобождения при задержании, 🧰 Аптечку при ранениях (75 HP и меньше), ❄️ Заморозку или ↩️ Возврат, когда соперник близок к победе, 🛡 Сапёра, если на поле есть чужие мины, 💣 Мину «на будущее» и 🛡 Защиту в опасной ситуации. Сложный бот запоминает свои неудачные попытки и не повторяет их, а свой шифр меняет после первой атаки на него. При большом запасе очков — 💴 Налог или 💰 Блокировка. Бот отвечает на Налог 🧾 Ревизором: купит его, если под Налогом, и активирует — Налог снимется, инициатор заплатит зеркально. На сложном уровне бот может взять Ревизора и упреждающе, если чьё-то накопление Налога достигло 200. Бот играет на кредиты с резервом 15 кр. и делает максимум одну покупку за ход.</p></div></details>
         <details><summary>Блокировка настроек</summary><div class="r-body"><p>После нажатия «Начать игру» настройки блокируются. Чтобы изменить их — нажмите «Сброс».</p></div></details>
         <details><summary>🎓 Режим новичка</summary><div class="r-body"><p>Включите тумблер «🎓 Режим новичка» в настройках (⚙) или в окне онлайн-игры (🌐), чтобы получать контекстные подсказки во время партии.</p>
         <ul>
@@ -1467,25 +1457,38 @@ function grantSkillUpgrade(pi, kind){
     p.mineUp = Math.min(150, (p.mineUp||0) + 50);
     log('💠 '+p.name+' активирует жетон улучшения: мины теперь наносят ' + (50 + p.mineUp) + ' HP (бонус +'+p.mineUp+', максимум 200)!', 'win');
   } else {
-    if ((p.freezeUp||0) >= 15){ log('💠 '+p.name+': урон Заморозки уже прокачан на максимум (+15%)', 'pen'); return false; }
+    if ((p.freezeUp||0) >= 15){ log('💠 '+p.name+': Заморозка уже прокачана на максимум (15%)', 'pen'); return false; }
     p.freezeUp = Math.min(15, (p.freezeUp||0) + 5);
-    log('💠 '+p.name+' активирует жетон улучшения: урон Заморозки +5% — теперь '+(5+p.freezeUp)+'% от максимума HP (максимум 20%)!', 'win');
+    log('💠 '+p.name+' активирует жетон улучшения: урон Заморозки — теперь '+(5+p.freezeUp)+'% от HP цели (бонус +'+p.freezeUp+'%, максимум 15%)!', 'win');
   }
   try { if (typeof diceSaveSnapshot === 'function') diceSaveSnapshot(); } catch(e){}
   return true;
 }
-function freezeDeepRoll(pi){ return false; }
+function freezeDeepRoll(pi){ const pw = freezeUpOf(pi); return pw > 0 && Math.random()*100 < pw; }
 function freezeApply(pi, ti, fromShop){
   if (!abilities[ti]) initAbilities(ti);
+  const pw = freezeUpOf(pi);
+  const deep = pw > 0;
   abilities[ti].frozen = true;
-  abilities[ti].deepFreeze = false;
-  const pct = 5 + freezeUpOf(pi), hp = maxHpOf(players[ti]);
-  const dmg = Math.ceil(hp * pct / 100);
-  players[ti].health = Math.max(0, (players[ti].health||100) - dmg);
+  abilities[ti].deepFreeze = deep;
   pst(pi,'frz',1); misEvent(pi,'frz');
-  log('❄️ '+players[pi].name+' применил Заморозку'+(fromShop?' (из магазина)':'')+': '+players[ti].name+' пропустит следующий ход', 'frz');
-  log((pct>5?'🥶 ГЛУБОКАЯ ЗАМОРОЗКА ('+pct+'% от максимума HP): ':'🥶 Холод пробирает до костей (5% от максимума HP): ')+players[ti].name+' теряет '+dmg+' HP — осталось '+players[ti].health+'/'+hp, 'pen');
-  if (players[ti].health <= 0) checkElimination();
+  const maxHp = maxHpOf(players[ti]);
+  const dmgPct = 5 + pw;
+  const dmg = Math.ceil(maxHp * dmgPct / 100);
+  players[ti].health = Math.max(0, (players[ti].health||100) - dmg);
+  let msg = '❄️ '+players[pi].name+' применил Заморозку'+(fromShop?' (из магазина)':'')+': '+players[ti].name+' пропустит следующий ход'+(deep?' — ГЛУБОКАЯ ЗАМОРОЗКА!':'!');
+  msg += ' 🥶 Холод пробирает до костей: −'+dmg+' HP ('+dmgPct+'% от '+maxHp+') — осталось '+players[ti].health+'/'+maxHp;
+  log(msg, 'frz');
+  if (dragonMode && !gameOver){
+    if (dragonSideOf(ti) === 'dragon'){ dragonScaleDamage(dmg, pi); }
+    else { dragonScaleHeal(dmg); }
+  }
+  if (players[ti].health <= 0 && !eliminated.has(ti)){
+    log('☠️ '+players[ti].name+' замёрз насмерть — ВЫБЫВАЕТ ИЗ ИГРЫ!', 'pen');
+    resetAllAbilities(ti); keyDrop(ti); eliminated.add(ti); onPlayerOut(ti);
+    if (beginnerMode && !shownHints.has('freezeElimination')) showBeginnerHint('freezeElimination', '☠️ Выбытие по здоровью', 'Заморозка снимает 5% от максимума HP, а каждый жетон 💠 добавляет ещё +5% — при 0 HP игрок выбывает.');
+    checkElimination();
+  }
 }
 function showUpgradeModal(pi){
   const p = players[pi]; if (!p) return;
@@ -1497,7 +1500,7 @@ function showUpgradeModal(pi){
     + '<div style="font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:#8a7a60;font-weight:700;margin-bottom:10px">💠 Жетон улучшения навыков</div>'
     + '<div style="font-size:13px;color:#6a5d4a;margin-bottom:14px">Выберите, что прокачать — жетон расходуется:</div>'
     + (canM ? '<button id="upgMine" style="display:block;width:100%;padding:10px;border-radius:12px;border:none;background:linear-gradient(140deg,#c0392b,#e74c3c);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">💣 Прокачать мины: +50 к урону (бонус '+(p.mineUp||0)+'/150 → '+nxtM+'/150, урон '+(50+nxtM)+' HP)</button>' : '<div style="font-size:12px;color:#8a7a60;margin-bottom:8px">💣 Мины уже прокачаны на максимум</div>')
-    + (canF ? '<button id="upgFrz" style="display:block;width:100%;padding:10px;border-radius:12px;border:none;background:linear-gradient(140deg,#2563eb,#60a5fa);color:#fff;font-weight:700;font-size:14px;cursor:pointer">❄️ Прокачать Заморозку: +5% к урону — теперь '+(5+(p.freezeUp||0))+'% от максимума HP ('+(p.freezeUp||0)+'/15% → '+nxtF+'/15%)</button>' : '<div style="font-size:12px;color:#8a7a60">❄️ Заморозка уже прокачана на максимум</div>')
+    + (canF ? '<button id="upgFrz" style="display:block;width:100%;padding:10px;border-radius:12px;border:none;background:linear-gradient(140deg,#2563eb,#60a5fa);color:#fff;font-weight:700;font-size:14px;cursor:pointer">❄️ Прокачать Заморозку: +5% к урону за жетон (урон '+(5+(p.freezeUp||0))+'% → '+(5+nxtF)+'% от HP)</button>' : '<div style="font-size:12px;color:#8a7a60">❄️ Заморозка уже прокачана на максимум</div>')
     + '</div>';
   document.body.appendChild(ov);
   const mB = ov.querySelector('#upgMine');
@@ -1645,7 +1648,7 @@ function seedKeys(){
 let playerCount = 2;
 let botCount = 1;
 let botMode = true;
-let botDifficulty = 'easy';
+let botDifficulty = 'hard';
 let doublesInRow = {};
 let botShopBought = false;
 let inPoliceMode = {};
@@ -1933,7 +1936,7 @@ function renderInvPanel(){
     block: 'Соперники 3 хода не получают очки с числовых клеток.',
     tax: 'Списание 100 очков/ход у выбранного соперника 3 хода. Повторная активация удваивает.',
     return: 'Отправить соперника на Старт (без Фин. Ловкости). Против Защиты — угадать шифр.',
-    freeze: 'Соперник пропускает следующий ход и теряет 5% от максимума HP. Против Защиты — угадать шифр. Жетоны 💠: +5% к урону заморозки за жетон, максимум +15%.',
+    freeze: 'Соперник пропускает следующий ход и теряет 5% от макс. HP. Против Защиты — угадать шифр. Жетоны 💠: +5% к урону за жетон (до 15%).',
     finance: 'Активация: 3 хода иммунитета к Налогу, по истечении +200 очков. Пока на панели перехватывает Налог: не действует и даёт +150. Один раз за игру.',
     precise: 'Ход на 1–3 клетки по выбору (расходует действие). Проходные бонусы и клетка приземления срабатывают.',
     trap: 'Ловушка: выберите цель и числовую клетку. Цель теряет 100 HP, не-цель — 25 HP. Сапёр обезвреживает. Доступ по заслугам: обезвредить мину или подорваться на ней.'
@@ -2524,7 +2527,7 @@ function updatePlayers(){
   if (dragonMode) badges += '<span class="badge badge-boss">'+(dragonSideOf(i)==='hunter'?'⚔️ Охотник':'🌿 Защитник')+'</span>';
   if (p.armorTurns > 0) badges += '<span class="badge badge-sapper">🦺 '+p.armorTurns+' х. · щит '+p.armorCharges+'/2</span>';
   if ((p.mineUp||0) > 0) badges += '<span class="badge badge-token">💣 +'+p.mineUp+' к урону мин</span>';
-  if ((p.freezeUp||0) > 0) badges += '<span class="badge badge-freeze">❄️ +'+p.freezeUp+'% урона</span>';
+  if ((p.freezeUp||0) > 0) badges += '<span class="badge badge-freeze">❄️ +'+p.freezeUp+'% к урону</span>';
     const ab = abilities[i] || {};
     if (ab.sapper) badges += '<span class="badge badge-sapper">\u{1F6E1}\uFE0F Сапёр ×'+(ab.sapperUses||1)+'</span>';
     if (ab.protect) badges += '<span class="badge badge-protect">\u{1F6E1}\uFE0F Защита'+(ab.protectBlocks?' ×'+ab.protectBlocks:'')+'</span>';
@@ -2645,7 +2648,7 @@ function updateSettingsSummary(){
     'Режим победы: <b>'+(bossMode?'👑 Босс (осада '+BOSS_TURNS+' ходов)':mileMode?'⚡ Три вехи (⭐ 40/70/100%)':secretMode?'🎯 Тайные цели':pathMode?'⚔️ Три пути (💰/⚔️/✨)':keyMode?'🔑 Собери три ключа':'🎲 Классический')+'</b><br>'+
     (ruinMode?'🧨 Разрушаемый Финиш: прочность <b>'+finHP+'/'+FINISH_HP+'</b><br>':'')+
     (giftMode?'🎁 Загадочные предметы: вкл<br>':'')+
-    'Режим: <b>'+(botMode?botCount+' бот'+(botCount===1?'':'(ов)')+', сложность: '+botDifficulty:'Обычная партия')+'</b>';
+    'Режим: <b>'+(botMode?botCount+' бот'+(botCount===1?'':'(ов)')+', сложный':'Обычная партия')+'</b>';
 }
 
 function lockSettings(){
@@ -2658,7 +2661,6 @@ function lockSettings(){
   document.getElementById('econTgl').classList.add('locked');
   document.querySelectorAll('.mtab').forEach(function(el){ el.classList.add('locked'); });
   ['ruinTgl','giftTgl'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.add('locked'); });
-  document.querySelectorAll('#botDiffSeg button').forEach(b=> b.disabled=true);
   document.getElementById('lockNote').classList.add('show');
   const st = document.getElementById('settingsStatus');
   if (st){ st.className = 'settings-status locked'; st.textContent = 'Игра идёт — настройки заблокированы'; }
@@ -2673,7 +2675,6 @@ document.querySelectorAll('#winSum,#playersSeg button')
   document.getElementById('econTgl').classList.remove('locked');
   document.querySelectorAll('.mtab').forEach(function(el){ el.classList.remove('locked'); });
   ['ruinTgl','giftTgl'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('locked'); });
-  document.querySelectorAll('#botDiffSeg button').forEach(b=> b.disabled=false);
   document.getElementById('lockNote').classList.remove('show');
   const st = document.getElementById('settingsStatus');
   if (st){ st.className = 'settings-status ok'; st.textContent = 'Настройки можно менять'; }
@@ -4432,7 +4433,8 @@ function botShopThink(pi){
   }
   if (inPoliceMode[pi] && !ab.token && ok(30)) return 'token';
   if ((p.health || 100) <= 75 && ok(35)) return 'firstaid';
-    const noRevInInv = (inventory[pi] || []).indexOf('revizor') < 0;
+  if (p.health >= 90 && !(abilities[pi] && abilities[pi].armorTurns > 0) && ok(25)) return 'armor';
+  const noRevInInv = (inventory[pi] || []).indexOf('revizor') < 0;
   if (ab.taxTurns > 0 && ab.revizorActive === 0 && noRevInInv && ok(75)) return 'revizor';
   if (botDifficulty === 'hard' && ab.revizorActive === 0 && noRevInInv){
     let maxTaxLvl = 0;
@@ -4443,7 +4445,6 @@ function botShopThink(pi){
   let leaderDist = Infinity;
   players.forEach((r, i) => { if (i !== pi && !eliminated.has(i)) leaderDist = Math.min(leaderDist, goalSum() - r.sum); });
   if (leaderDist <= 300 && ok(45)) return Math.random() < 0.5 ? 'freeze' : 'return';
-  if ((p.health||100) < 90 && !(abilities[pi] && abilities[pi].armorTurns > 0) && ok(25)) return 'armor';
   let foreignMines = 0, myMines = 0;
   Object.values(mines).forEach(o => { if (o === pi) myMines++; else foreignMines++; });
   if (foreignMines > 0 && !ab.sapper && ok(60)) return 'sapper';
@@ -4513,14 +4514,7 @@ function botChooseInfluence(pi){
   const rivals = players.map((pl,i)=>({pl,i})).filter(({i})=> i!==pi && !eliminated.has(i) && !pl_finished_check(i));
   if (rivals.length === 0){ afterInfluence(pi); return; }
   const ids = ['return','block','tax','mine','freeze'];
-  let choice;
-  if (botDifficulty === 'hard'){
-    const close = rivals.some(r => goalSum() - r.pl.sum <= 300);
-    const pool = close ? ['freeze','freeze','return','return','tax','block','mine'] : ids;
-    choice = pool[Math.floor(Math.random()*pool.length)];
-  } else {
-    choice = ids[Math.floor(Math.random()*ids.length)];
-  }
+  const choice = ids[Math.floor(Math.random()*ids.length)];
   if (!inventory[pi]) inventory[pi] = [];
   inventory[pi].push(choice);
   log('🤖 '+players[pi].name+' добавил «'+INV_META[choice].name+'» на панель способностей', 'bot');
@@ -4562,7 +4556,7 @@ function startGame(){
   document.getElementById('onlineOverlay').style.display = 'none';
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameControls').style.display = 'block';
-  log('Игра началась. ' + (dragonMode ? 'Сумма урона: ' + goalSum() : secretMode ? 'Режим 🎯 «Тайные цели»: победа — выполнив свою миссию' : 'Цель: ' + goalSum()) + '. Игроков: '+players.length+(botCount?' (ботов: '+botCount+', сложность: '+botDifficulty+')':'')+'. Автопереход: '+(autoFinish?'вкл':'выкл'));
+  log('Игра началась. ' + (dragonMode ? 'Сумма урона: ' + goalSum() : secretMode ? 'Режим 🎯 «Тайные цели»: победа — выполнив свою миссию' : 'Цель: ' + goalSum()) + '. Игроков: '+players.length+(botCount?' (боты: сложный)':'')+'. Автопереход: '+(autoFinish?'вкл':'выкл'));
   if (dragonMode && !onlineMode){ try{ initDragon(); }catch(e){ log('🐉 ошибка старта дракона: '+e.message); } }
   updateUI();
   if (!onlineMode && !gameOver && isCurrentBot()) setTimeout(botInfluenceOrRoll, 1500);
@@ -4586,7 +4580,7 @@ function reset(){
   document.getElementById('startScreen').style.display = 'block';
   document.getElementById('gameControls').style.display = 'none';
   renderDice(1,1);
-  log('Новая игра. Игроков: '+playerCount+(botCount?' (ботов: '+botCount+', сложность: '+botDifficulty+')':'')+', ' + (dragonMode ? 'сумма урона: ' + goalSum() : 'цель: ' + goalSum()) + '.');
+  log('Новая игра. Игроков: '+playerCount+(botCount?' (боты: сложный)':'')+', ' + (dragonMode ? 'сумма урона: ' + goalSum() : 'цель: ' + goalSum()) + '.');
   updateUI();
   updateSettingsSummary();
 }
@@ -4633,7 +4627,6 @@ document.querySelectorAll('#botCountSeg button').forEach(function(b){
     b.classList.add('active');
     botCount = parseInt(b.dataset.b);
     botMode = botCount > 0;
-    document.getElementById('botDifficultyField').style.display = botMode ? 'block' : 'none';
     makePlayers();
     updateUI();
     updateSettingsSummary();
@@ -4647,15 +4640,6 @@ function updateBotCountSeg(){
     x.disabled = gameStarted || n > playerCount;
   });
 }
-
-document.getElementById('botDiffSeg').addEventListener('click', e=>{
-  const b = e.target.closest('button');
-  if (!b || gameStarted) return;
-  document.querySelectorAll('#botDiffSeg button').forEach(x=> x.classList.remove('active'));
-  b.classList.add('active');
-  botDifficulty = b.dataset.d;
-  updateSettingsSummary();
-});
 
 document.getElementById('autoTgl').addEventListener('click', function(){
   if (gameStarted) return;
@@ -4846,7 +4830,7 @@ const SHOP_ITEMS = [
   {id:'block', cat:'eco', icon:'💰', name:'Блокировка', desc:'Лишить соперников очков и магазина на 3 хода', price:65},
   {id:'tax', cat:'eco', icon:'💴', name:'Налог', desc:'Снимать по 100 очков у выбранного соперника 3 хода', price:50},
   {id:'return', cat:'atk', icon:'↩️', name:'Возврат', desc:'Отправить соперника на Старт', price:50},
-  {id:'freeze', cat:'atk', icon:'❄️', name:'Заморозка', desc:'Заморозить соперника — пропуск хода и 5% урона от максимума HP. Жетоны 💠: +5% урона за жетон, до 20%', price:45},
+  {id:'freeze', cat:'atk', icon:'❄️', name:'Заморозка', desc:'Заморозить соперника — пропуск хода и 5% урона от HP. Жетоны 💠: +5% к урону за жетон (до 15%)', price:45},
   {id:'precise', cat:'move', icon:'🎯', name:'Точный шаг', desc:'Ход на 1–3 клетки по выбору в свой ход до броска (расходует действие)', price:60},
   {id:'deposit', cat:'eco', icon:'📈', name:'Вклад', desc:'Стартовый взнос +200 (до 1000). За каждый пройденный круг +100 процентов. Поглощённый Налог возвращается в вклад наполовину. Поглощает телепорт-наказание', price:60},
   {id:'trap', cat:'atk', icon:'🪤', name:'Ловушка', desc:'Мина-ловушка: цель −100 HP, не-цель −25. Сапёр спасает. Открывается по заслугам', price:45},
@@ -5889,7 +5873,7 @@ setInterval(()=>{
 buildBoard();
 makePlayers();
 renderDice(1,1);
-log('Новая игра. Игроков: '+playerCount+(botCount?' (ботов: '+botCount+', сложность: '+botDifficulty+')':'')+', ' + (dragonMode ? 'сумма урона: ' + goalSum() : 'цель: ' + goalSum()) + '.');
+log('Новая игра. Игроков: '+playerCount+(botCount?' (боты: сложный)':'')+', ' + (dragonMode ? 'сумма урона: ' + goalSum() : 'цель: ' + goalSum()) + '.');
 updateUI();
 updateSettingsSummary();
 
@@ -6222,9 +6206,10 @@ document.addEventListener('DOMContentLoaded', function(){
 <script>
 (function(){
   function q(id){ return document.getElementById(id); }
-  var tc = q('turnCard'), bc = q('boardCenterPanels');
-  if(!tc || !bc) return;
+  var tc = q('turnCard'), pc = q('playersCard'), bc = q('boardCenterPanels');
+  if(!tc || !pc || !bc) return;
   var origParent = tc.parentNode;
+  var leftCol = pc.parentNode;
   var ip = q('invPanel'), ic = q('invCard'), slot = q('invCardSlot');
   var origInvParent = ip ? ip.parentNode : null;
   var origInvNext = ip && ip.nextSibling ? ip.nextSibling : null;
@@ -6242,6 +6227,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var w = (window.innerWidth || document.documentElement.clientWidth || 921);
     if(w >= 921){
       if(tc.parentNode !== bc){ bc.appendChild(tc); }
+      if(leftCol && pc.parentNode !== leftCol){ leftCol.appendChild(pc); }
       if(pp && pp.parentNode !== bc){ bc.appendChild(pp); }
       bc.style.display = 'flex';
       var b = q('board'), wrap = document.querySelector('.board-wrap');
@@ -6261,7 +6247,8 @@ document.addEventListener('DOMContentLoaded', function(){
       if(lg) lg.style.display = 'block';
     } else {
       if(tc.parentNode !== origParent){ origParent.insertBefore(tc, origParent.firstChild); }
-      if(pp && pp.parentNode !== origParent){ origParent.insertBefore(pp, tc.nextSibling); }
+      if(pc.parentNode !== origParent){ origParent.insertBefore(pc, tc.nextSibling); }
+      if(pp && pp.parentNode !== origParent){ origParent.insertBefore(pp, pc.nextSibling); }
       bc.style.display = 'none';
       if(ip && origInvParent && ip.parentNode !== origInvParent){ if(origInvNext) origInvParent.insertBefore(ip, origInvNext); else origInvParent.appendChild(ip); }
       if(ic) ic.style.display = 'none';
