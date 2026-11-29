@@ -6184,4 +6184,409 @@ document.addEventListener('DOMContentLoaded', function(){ try{
     const v = document.getElementById('w3fLoginKey').value.trim();
     if (v){
       localStorage.setItem('w3fKey', v);
-      document.getElementById('adminStatus').innerHTML = '<span style="color:#16a34a">\u041a\u043b\u044e\u0447 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d \u2014 \u043e\u0442\u043f\u0440\u0430\u0
+      document.getElementById('adminStatus').innerHTML = '<span style="color:#16a34a">\u041a\u043b\u044e\u0447 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d \u2014 \u043e\u0442\u043f\u0440\u0430\u0432\u044c\u0442\u0435 \u043a\u043e\u0434</span>';
+    }
+  });
+  
+  hookReviewSubmit();
+  }catch(e){ try{ showErr('Ошибка инициализации: ' + ((e && e.message) || e)); }catch(_){} }
+});
+
+// Close admin overlay on background click
+document.addEventListener('DOMContentLoaded', function(){
+  const overlay = document.getElementById('adminOverlay');
+  if (overlay){
+    overlay.addEventListener('click', function(e){
+      if (e.target === overlay) overlay.style.display = 'none';
+    });
+  }
+});
+
+
+</script>
+<div class="beginner-hint" id="beginnerHint">
+    <span class="hint-close" onclick="closeBeginnerHint()">&times;</span>
+    <div class="hint-title" id="beginnerHintTitle"></div>
+    <div id="beginnerHintBody"></div>
+    <button class="hint-btn" onclick="closeBeginnerHint()">Понятно</button>
+  </div>
+<script>
+(function(){
+  var btn = document.getElementById('shopBtn'), card = document.getElementById('shopCard');
+  if(!btn || !card) return;
+  function sync(){ card.style.display = (getComputedStyle(btn).display === 'none') ? 'none' : ''; }
+  if (window.MutationObserver) new MutationObserver(sync).observe(btn, {attributes:true, attributeFilter:['style']});
+  sync();
+})();
+</script>
+<script>
+(function(){
+  function q(id){ return document.getElementById(id); }
+  var tc = q('turnCard'), bc = q('boardCenterPanels');
+  if(!tc || !bc) return;
+  var origParent = tc.parentNode;
+  var ip = q('invPanel'), ic = q('invCard'), slot = q('invCardSlot');
+  var origInvParent = ip ? ip.parentNode : null;
+  var origInvNext = ip && ip.nextSibling ? ip.nextSibling : null;
+  var cl = q('centerLog'), lg = q('log');
+  var pp = q('pairPanel');
+  function inset(){
+    var b = q('board');
+    if(!b) return 0;
+    var wpx = b.getBoundingClientRect().width;
+    if(wpx <= 0) return 0;
+    var cell = (wpx - 12*5) / 13; // сетка 13x13, зазор 5px
+    return Math.max(0, cell + 5); // свободная зона 9x9: клетка + зазор с каждой стороны
+  }
+  function layout(){
+    var w = (window.innerWidth || document.documentElement.clientWidth || 921);
+    if(w >= 921){
+      if(tc.parentNode !== bc){ bc.appendChild(tc); }
+      if(pp && pp.parentNode !== bc){ bc.appendChild(pp); }
+      bc.style.display = 'flex';
+      var b = q('board'), wrap = document.querySelector('.board-wrap');
+      if(b && wrap){
+        var br = b.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+        if(br.width > 0){
+          var pad = inset();
+          bc.style.top = (br.top - wr.top + pad) + 'px';
+          bc.style.left = (br.left - wr.left + pad) + 'px';
+          bc.style.width = (br.width - 2*pad) + 'px';
+          bc.style.height = (br.height - 2*pad) + 'px';
+        }
+      }
+      if(ip && slot && ip.parentNode !== slot){ slot.appendChild(ip); }
+      if(ic){ ic.style.display = (ip && ip.style.display && ip.style.display !== 'none') ? '' : 'none'; }
+      if(cl) cl.style.display = 'none';
+      if(lg) lg.style.display = 'block';
+    } else {
+      if(tc.parentNode !== origParent){ origParent.insertBefore(tc, origParent.firstChild); }
+      if(pp && pp.parentNode !== origParent){ origParent.insertBefore(pp, tc.nextSibling); }
+      bc.style.display = 'none';
+      if(ip && origInvParent && ip.parentNode !== origInvParent){ if(origInvNext) origInvParent.insertBefore(ip, origInvNext); else origInvParent.appendChild(ip); }
+      if(ic) ic.style.display = 'none';
+      if(cl) cl.style.display = 'none';
+      if(lg) lg.style.display = 'block';
+    }
+  }
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', layout);
+  layout();
+  setTimeout(layout, 60);
+  setTimeout(layout, 400);
+  window.relayoutCenter = layout;
+})();
+</script>
+
+<!-- v16 session machinery -->
+<div id="diceVerBadge" style="position:fixed;left:10px;bottom:10px;z-index:99990;background:#2563eb;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;opacity:.8;pointer-events:auto;cursor:pointer" onclick="handleVerBadgeClick()">v78</div>
+<div id="diceResumeBanner" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99990;background:#16a34a;color:#fff;padding:8px 14px;border-radius:0 0 12px 12px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)">&#128260; Сессия найдена: комната <span id="diceBannerCode"></span>
+<button id="diceBannerResume" style="background:#fff;color:#16a34a;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;margin-left:6px">Продолжить</button>
+<button id="diceBannerDismiss" style="background:none;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:4px 10px;cursor:pointer;margin-left:6px">Нет</button></div>
+<div class="modal-overlay" id="diceSessionModal" style="display:none;z-index:99999">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <h3 style="margin-top:0">&#128260; Найдена незавершённая сессия</h3>
+    <p id="diceSessionInfo" style="font-size:14px;margin:8px 0 16px"></p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button id="diceResumeBtn" style="padding:10px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:14px">&#9654; Продолжить сессию</button>
+      <button id="diceReenterBtn" style="padding:10px;border-radius:10px;border:1px solid rgba(180,160,130,.4);background:rgba(255,252,245,.8);color:#5a4a32;cursor:pointer;font-size:14px">&#9998; Ввести код заново</button>
+      <button id="diceResetBtn" style="padding:10px;border-radius:10px;border:1px solid rgba(220,80,80,.4);background:rgba(255,245,245,.8);color:#a33;cursor:pointer;font-size:14px">&#128465; Сбросить сессию</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SKEY='diceSession_v14', SNAPKEY='diceSnapshot_v14';
+  var resumePending=false, retryTimer=null, retryCount=0;
+  function store(k,v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+    try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e2){}
+  }
+  function load(k){
+    var o=null, s=null;
+    try{ o=JSON.parse(localStorage.getItem(k)); }catch(e){ o=null; }
+    try{ s=JSON.parse(sessionStorage.getItem(k)); }catch(e2){ s=null; }
+    if (s && (!o || (s.ts||0) >= (o.ts||0))) return s;
+    return o;
+  }
+  function sdel(k){ try{ localStorage.removeItem(k); }catch(e){} try{ sessionStorage.removeItem(k); }catch(e2){} }
+  function hideAll(){
+    var m=document.getElementById('diceSessionModal'); if(m) m.style.display='none';
+    var b=document.getElementById('diceResumeBanner'); if(b) b.style.display='none';
+  }
+  window.diceSaveSession=function(){
+    try{
+      store(SKEY, {roomCode:roomCode, isHost:isHost, nickname:myNickname, spectator:!!spectatorMode, beginner:!!beginnerMode, ts:Date.now()});
+      console.log('[dice-restore] session saved:', roomCode, isHost?'host':'client');
+    }catch(e){ console.log('[dice-restore] session save err', e); }
+  };
+  window.diceClearAll=function(){ sdel(SKEY); sdel(SNAPKEY); hideAll(); console.log('[dice-restore] session cleared'); };
+  window.diceClearSnapshot=function(){ sdel(SNAPKEY); };
+  window.diceSaveSnapshot=function(){
+    try{
+      if(!isHost || !gameStarted) return;
+      var snap={
+        gameStarted:true, ts:Date.now(), roomCode:roomCode,
+        winSum:winSum, autoFinish:autoFinish,
+        gamePlayers:players.map(function(p){return {name:p.name,color:p.color,pos:p.pos,sum:p.sum,skip:p.skip,finished:p.finished,isBot:p.isBot,cred:p.cred||0, health:p.health||100, mile:p.mile||0, misT:p.misT?p.misT.k:'', misProg:p.misProg||0, misDone:!!p.misDone, glory:p.glory||0, lead:p.lead||0, gross:p.gross||0, gifts:p.gifts||0, keys:p.keys||0};}),
+        currentPlayer:currentPlayer, gameOver:gameOver,
+        doublesInRow:doublesInRow, inPoliceMode:inPoliceMode, policeAttempts:policeAttempts,
+        abilities:abilities, actionsLeft:actionsLeft, freeRollPending:freeRollPending,
+        mines:mines, reconfiguredMines:reconfiguredMines, eliminated:Array.from(eliminated),
+        beginnerModes:onlineBeginnerModes,
+        pendingStartAbilities:pendingStartAbilities, inventory:inventory, plus1Bonus:plus1Bonus,
+        tokenPlusPending:tokenPlusPending, doubleStepPending:doubleStepPending,
+        partyTurns:partyTurns, surrenderCount:surrenderCount,
+        mileMode:mileMode, secretMode:secretMode, pathMode:pathMode, ruinMode:ruinMode, giftMode:giftMode, keyMode:keyMode, nomMode:nomMode, contracts:players.map(function(p,i){ return (contracts[i] && !contracts[i].done) ? {k:contracts[i].key, b:contracts[i].bonus, t:contracts[i].turnOnly?1:0} : null; }),
+        finHP:finHP, finishIdx:finishIdx, pathVals:PATH_VALUES.slice(), giftIdx:giftIdx, giftKind:giftKind, keyCells:keysOnBoard.slice(),
+        shieldCiphers:shieldCiphers, shieldGuessMem:shieldGuessMem,
+        partyStats:{start:partyStats.start,turns:partyStats.turns,players:partyStats.players},
+        logHistory:onlineLogHistory, logSeq:onlineLogSeq
+      };
+      store(SNAPKEY, snap);
+    }catch(e){ console.log('[dice-restore] snapshot err', e); }
+  };
+  window.diceRestoreParty=function(snap){
+    try{
+      if (snap.logHistory) onlineLogHistory = snap.logHistory;
+      if (snap.logSeq) onlineLogSeq = snap.logSeq;
+      winSum=snap.winSum||2000; autoFinish=snap.autoFinish!==false;
+      if (snap.econCred!==undefined) econCred=snap.econCred;
+      finishPenalty=0; policePenalty=Math.floor(goalSum()*0.1);
+      playerCount=snap.gamePlayers.length;
+      players=snap.gamePlayers.map(function(p){return {name:p.name,color:p.color,pos:p.pos,sum:p.sum,skip:!!p.skip,finished:!!p.finished,isBot:!!p.isBot,cred:p.cred||0, health:p.health||100, mile:p.mile||0, misT:(p.misT?misDef(p.misT):null), misProg:p.misProg||0, misDone:!!p.misDone, glory:p.glory||0, lead:p.lead||0, gross:p.gross||0, gifts:p.gifts||0, keys:p.keys||0};});
+      currentPlayer=snap.currentPlayer||0; gameOver=!!snap.gameOver; gameStarted=true;
+      doublesInRow=snap.doublesInRow||{}; inPoliceMode=snap.inPoliceMode||{}; policeAttempts=snap.policeAttempts||{};
+      abilities=snap.abilities||{};
+      actionsLeft=(typeof snap.actionsLeft==='number')?snap.actionsLeft:ACTIONS_PER_TURN;
+      freeRollPending=!!snap.freeRollPending; mines=snap.mines||{}; reconfiguredMines=snap.reconfiguredMines||{};
+      eliminated=new Set(snap.eliminated||[]);
+      if(snap.mileMode!==undefined) mileMode=snap.mileMode;
+      if(snap.secretMode!==undefined) secretMode=snap.secretMode;
+      if(snap.pathMode!==undefined) pathMode=snap.pathMode;
+      if(snap.ruinMode!==undefined) ruinMode=snap.ruinMode;
+      if(snap.giftMode!==undefined) giftMode=snap.giftMode;
+      if(snap.keyMode!==undefined) keyMode=snap.keyMode;
+      try{ if (window.syncModeTabs) window.syncModeTabs(); }catch(e){}
+      if(snap.pathVals && snap.pathVals.length===PATH_VALUES.length) PATH_VALUES=snap.pathVals.slice();
+      if(snap.finishIdx!==undefined) finishIdx=snap.finishIdx;
+      if(snap.finHP!==undefined) finHP=snap.finHP;
+      if(snap.giftIdx!==undefined) giftIdx=snap.giftIdx;
+      if(snap.giftKind!==undefined) giftKind=snap.giftKind;
+      if(snap.keyCells) keysOnBoard=snap.keyCells.slice();
+      if(snap.beginnerModes) onlineBeginnerModes=snap.beginnerModes;
+      pendingStartAbilities=snap.pendingStartAbilities||{}; inventory=snap.inventory||{}; plus1Bonus=snap.plus1Bonus||{};
+      tokenPlusPending=snap.tokenPlusPending||{}; doubleStepPending=snap.doubleStepPending||{};
+      partyTurns=snap.partyTurns||0; surrenderCount=snap.surrenderCount||0;
+      if(snap.shieldCiphers){ for(var k in shieldCiphers) delete shieldCiphers[k]; Object.assign(shieldCiphers, snap.shieldCiphers); }
+      if(snap.shieldGuessMem){ for(var k2 in shieldGuessMem) delete shieldGuessMem[k2]; Object.assign(shieldGuessMem, snap.shieldGuessMem); }
+      if(snap.partyStats){ partyStats.start=snap.partyStats.start||Date.now(); partyStats.turns=snap.partyStats.turns||0; partyStats.players=snap.partyStats.players||{}; }
+      resultsShown=false; minePlacingMode=false; influencePending=false; startAbilityPending=false;
+      document.getElementById('settingsOverlay').style.display='none';
+      document.getElementById('onlineOverlay').style.display='none';
+      document.getElementById('startScreen').style.display='none';
+      document.getElementById('gameControls').style.display='block';
+      document.getElementById('chatPanel').classList.add('show');
+      document.getElementById('voicePanel').style.display='block';
+      renderMines(); renderOnlinePlayers(); updateUI();
+      console.log('[dice-restore] party restored, current player:', currentPlayer);
+      try{ buildBoard(); renderMines(); }catch(e){}
+    }catch(e){ console.log('[dice-restore] restore err', e); }
+  };
+  window.diceStopJoinRetry=function(){ if(retryTimer){ clearInterval(retryTimer); retryTimer=null; } };
+  window.diceResumeAfterConnect=function(){
+    if(!resumePending) return;
+    resumePending=false;
+    console.log('[dice-restore] connected, resuming as', isHost?'host':'client');
+    try{
+      if(isHost){
+        var snap=load(SNAPKEY);
+        if(snap && snap.gameStarted && snap.roomCode===roomCode){
+          window.diceRestoreParty(snap);
+          setTimeout(function(){ try{ broadcastGameState('gameState'); }catch(e){} }, 500);
+          if(isCurrentBot() && !gameOver) setTimeout(function(){ try{ botInfluenceOrRoll(); }catch(e){} }, 3000);
+          setOnlineStatus('Сессия восстановлена — партия продолжается', false, true);
+        } else {
+          setOnlineStatus('Комната восстановлена. Код: ' + roomCode, false, true);
+        }
+      } else {
+        retryCount=0;
+        window.diceStopJoinRetry();
+        retryTimer=setInterval(function(){
+          retryCount++;
+          if(retryCount>6){
+            window.diceStopJoinRetry();
+            setOnlineStatus('Хост комнаты ' + roomCode + ' не отвечает — сессия сброшена. Создайте новую игру.', true, false);
+            window.diceClearAll();
+            return;
+          }
+          try{
+            if(mqttClient && mqttClient.connected){
+              mqttClient.publish('dice/' + roomCode + '/join', JSON.stringify({type:'join', nickname:myNickname, clientId:mqttClient.options.clientId, beginnerMode:beginnerMode, rejoin:true}));
+              setOnlineStatus('Ищем хоста комнаты ' + roomCode + '... (попытка ' + retryCount + '/6)', false, false);
+            }
+          }catch(e){}
+        }, 4000);
+      }
+    }catch(e){ console.log('[dice-restore] resume err', e); }
+  };
+  function resumeFromSession(){
+    var s=load(SKEY); if(!s || !s.roomCode) return;
+    hideAll();
+    try{
+      roomCode=s.roomCode; isHost=!!s.isHost; myNickname=s.nickname||'Игрок';
+      spectatorMode=!!s.spectator; beginnerMode=!!s.beginner;
+      var ht=document.getElementById('hostTgl'); if(ht) ht.classList.toggle('on', isHost);
+      var st=document.getElementById('spectatorTgl'); if(st) st.classList.toggle('on', spectatorMode);
+      var bt=document.getElementById('beginnerOnlineTgl'); if(bt) bt.classList.toggle('on', beginnerMode);
+      var hf=document.getElementById('hostFields'); if(hf) hf.style.display=isHost?'block':'none';
+      var cf=document.getElementById('clientFields'); if(cf) cf.style.display=isHost?'none':'block';
+      var ni=document.getElementById('nicknameInput'); if(ni) ni.value=myNickname;
+      var oo=document.getElementById('onlineOverlay'); if(oo) oo.style.display='flex';
+      resumePending=true; onlineMode = true;
+      setOnlineStatus('Восстанавливаем сессию: комната ' + roomCode + '...', false, false);
+      if(typeof mqtt==='undefined'){ setOnlineStatus('Библиотека MQTT не загрузилась — подождите или обновите страницу', true, false); return; }
+      connectMQTT();
+    }catch(e){ console.log('[dice-restore] resumeFromSession err', e); }
+  }
+  var s=load(SKEY);
+  if(s && s.roomCode && (Date.now()-(s.ts||0) < 1000*60*60*6)){
+    var role = s.isHost ? (s.spectator?'хост-зритель':'хост') : 'игрок';
+    var info=document.getElementById('diceSessionInfo');
+    if(info) info.innerHTML='Комната: <b>'+s.roomCode+'</b><br>Ник: <b>'+(s.nickname||'—')+'</b><br>Роль: <b>'+role+'</b>';
+    var m=document.getElementById('diceSessionModal'); if(m) m.style.display='flex';
+    var bc=document.getElementById('diceBannerCode'); if(bc) bc.textContent=s.roomCode;
+    var bn=document.getElementById('diceResumeBanner'); if(bn) bn.style.display='block';
+    var rb=document.getElementById('diceResumeBtn'); if(rb) rb.addEventListener('click', resumeFromSession);
+    var bb=document.getElementById('diceBannerResume'); if(bb) bb.addEventListener('click', resumeFromSession);
+    var bd=document.getElementById('diceBannerDismiss'); if(bd) bd.addEventListener('click', hideAll);
+    var eb=document.getElementById('diceReenterBtn'); if(eb) eb.addEventListener('click', function(){
+      sdel(SKEY); sdel(SNAPKEY); hideAll();
+      var oo=document.getElementById('onlineOverlay'); if(oo) oo.style.display='flex';
+      var ni=document.getElementById('nicknameInput'); if(ni && s.nickname) ni.value=s.nickname;
+    });
+    var rs=document.getElementById('diceResetBtn'); if(rs) rs.addEventListener('click', function(){ sdel(SKEY); sdel(SNAPKEY); hideAll(); });
+    console.log('[dice-restore] session found at load:', s.roomCode, role);
+  }
+  setInterval(function(){ try{ window.diceSaveSnapshot(); }catch(e){} }, 5000);
+})();
+
+/* ===== 🐉 Дракон Ная (v66) ===== */
+/* состояние дракона (dragonScales, dragonDmg, dragonRoles, dragonTimer, zalpSel) объявлено в основном блоке после dragonMode */
+function dragonSideOf(i){ return (dragonRoles[i] || 'hunter'); }
+function dragonDistToFinish(pi){ const p = players[pi]; return (finishIdx - p.pos + PATH_VALUES.length) % PATH_VALUES.length; }
+function dragonHpOf(i){ return (dragonScaleHp && dragonScaleHp[i]) || 0; }
+function dragonTotalHp(){ return (dragonScaleHp||[0,0,0]).reduce(function(a,b){ return a + (b||0); }, 0); }
+function dragonSyncScales(){ if(!dragonScaleHp || dragonScaleHp.length !== 3) dragonScaleHp = [100,100,100]; dragonScales = dragonScaleHp.filter(function(h){ return h > 0; }).length; }
+function dragonOuterIdx(){ dragonSyncScales(); for(let i=0;i<3;i++){ if((dragonScaleHp[i]||0) > 0) return i; } return -1; }
+function dragonScaleDamage(dmg, killerPi){ if(!dragonMode || gameOver) return; dragonSyncScales(); const oi = dragonOuterIdx(); if(oi < 0) return; dragonScaleHp[oi] = Math.max(0, (dragonScaleHp[oi]||0) - dmg); dragonSyncScales(); const gone = dragonScaleHp[oi] === 0; if(gone){ log('💥 Взрыв разрушает чешую Наи! Осталось чешуй: ' + dragonScales + '/3', 'boss'); } else { log('💥 Мина ранит чешую Наи: −' + dmg + ' HP шкалы (' + dragonScaleHp[oi] + '/2000).', 'boss'); } updateDragonBadge(); if(gone && dragonScales <= 0 && !gameOver){ let k = (killerPi != null && players[killerPi] && !eliminated.has(killerPi)) ? killerPi : null; if(k == null){ for(let i=0;i<players.length;i++){ if(players[i] && !eliminated.has(i) && dragonSideOf(i) === 'hunter'){ k = i; break; } } } if(k != null) dragonWin(k); } }
+function dragonScaleHeal(amount){ if(!dragonMode || gameOver) return; dragonSyncScales(); const before = dragonTotalHp(); let left = amount; for(let i=0;i<3;i++){ if(left <= 0) break; const hp = dragonScaleHp[i]||0; if(hp > 0 && hp < 2000){ const add = Math.min(left, 2000 - hp); dragonScaleHp[i] = hp + add; left -= add; } } dragonSyncScales(); updateDragonBadge(); if(dragonTotalHp() > before){ log('💚 Мина задела охотника — Ная восстанавливается: +' + (amount - left) + ' HP (' + dragonTotalHp() + '/6000).', 'win'); } }
+function updateDragonBadge(){ try{ const fc = document.querySelector('.cell.finish'); if(fc){ let sp = fc.querySelector('.fin-dragon'); if(!sp){ sp = document.createElement('span'); sp.className='finhp fin-dragon'; fc.appendChild(sp); } let seg=''; for(let i=0;i<3;i++){ const hp = dragonHpOf(i); seg += '<i class="dseg'+(hp>0?' on':'')+(hp>0&&hp<2000?' dmg':'')+'"></i>'; } sp.innerHTML = '🐉 '+dragonScales+'/3 '+seg; } const bar = document.getElementById('dragonBar'); if(bar){ bar.style.display = dragonMode ? 'flex' : 'none'; let seg2=''; const totHp = dragonTotalHp(); for(let i=0;i<3;i++){ const hp = dragonHpOf(i); const pct = Math.max(0, Math.min(100, hp/2000*100)); const col = hp<=0 ? '#d8cdbb' : (pct>=100 ? '#16a34a' : (pct>=50 ? '#f59e0b' : '#ef4444')); seg2 += '<i class="dseg" style="background:linear-gradient(90deg,' + col + ' ' + pct + '%,#d8cdbb ' + pct + '%)"></i>'; } const cls = dragonScales>=3 ? 'full' : (dragonScales===2 ? 'mid' : 'low'); bar.innerHTML = '<span class="dbar-title">🐉 Ная</span><span class="dbar-segs '+cls+'">'+seg2+'</span><span class="dbar-count">'+dragonScales+'/3 чешуи · '+totHp+'/6000 HP</span>'; } }catch(e){} }
+function checkDragonWin(){ if(!dragonMode || gameOver) return; const alive = players.map((pp,i)=>({p:pp,i:i})).filter(x=>x.p && !eliminated.has(x.i)); if(!alive.length) return; const hunters = alive.filter(x=>dragonSideOf(x.i)==='hunter'); if(hunters.length===0){ const best = alive.slice().sort((a,b)=>(b.p.sum||0)-(a.p.sum||0))[0]; gameOver = true; best.p.finished = true; best.p.pos = finishIdx; const fc = document.querySelector('.cell.finish'); if(fc) fc.classList.add('won'); log('🌿 Все охотники выбыли — Ная спасена! ПОБЕДА Защитников Наи ('+best.p.name+')!', 'win'); try{ showResults(best.i); }catch(e){} updateUI(); } }
+function dragonWin(pi){ if(gameOver) return; gameOver = true; const w = players[pi]; w.finished = true; w.pos = finishIdx; const fc = document.querySelector('.cell.finish'); if(fc) fc.classList.add('won'); log('🏆 '+w.name+' снял последнюю чешую — Ная повержена! ПОБЕДА охотника!', 'win'); try{ showResults(pi); }catch(e){} updateUI(); }
+function dragonDamage(ti, dmg){ const p = players[ti]; if(!p || eliminated.has(ti)) return; p.health = Math.max(0, (p.health||100) - armorAbsorb(ti, dmg)); if (p.health <= 0){ log('💀 ' + p.name + ' выбывает (0 HP) от драконьего огня!', 'pen'); try{ resetAllAbilities(ti); }catch(e){} eliminated.add(ti); } else { log('🔥 ' + p.name + ' теряет ' + dmg + ' HP (' + p.health + '/' + maxHpOf(p) + ').'); } }
+function dragonTeleport(pi){ const p = players[pi]; const opts = []; for(let t=0;t<PATH_VALUES.length;t++){ if(typeof PATH_VALUES[t] === 'number' && t !== finishIdx) opts.push(t); } const t = opts.length ? opts[Math.floor(Math.random()*opts.length)] : 0; p.pos = t; try{ if(tryMineExplode(pi, t)) return; }catch(e){} try{ if(tryTrapExplode(pi, t)) return; }catch(e){} try{ finishTeleportTurn(pi); }catch(e){} }
+function dragonFinishVisit(pi){
+  const p = players[pi];
+  if (dragonScales <= 0){ updateUI(); return; }
+  if (dragonSideOf(pi) === 'hunter'){
+    if ((p.sum||0) >= dragonDmg){
+      const hitOi = dragonOuterIdx();
+      if (hitOi >= 0){
+        dragonScaleHp[hitOi] = Math.max(0, (dragonScaleHp[hitOi]||0) - dragonDmg);
+        dragonSyncScales();
+        log('⚔️ ' + p.name + ' бьёт Наю: −' + dragonDmg + ' HP чешуе (' + dragonScaleHp[hitOi] + '/2000)' + (dragonScaleHp[hitOi]===0 ? ' — ЧЕШУЯ РАЗРУШЕНА! Осталось: ' + dragonScales + '/3' : ''), 'boss');
+      }
+      updateDragonBadge();
+      if (dragonScales <= 0){ dragonWin(pi); return; }
+      const was = dragonDmg;
+      dragonRollDmg();
+      log('🎲 Новая сумма урона для удара: ' + dragonDmg + ' (была ' + was + ').', 'boss');
+      p.pos = 0;
+      log('↩️ ' + p.name + ' отброшен на Старт — Ная злая, но живая.', 'pen');
+    } else {
+      log('🐉 Ная выдыхает пламя: сумма ' + p.name + ' (' + (p.sum||0) + ') меньше ' + dragonDmg + ' — 25 HP урона и телепорт!', 'pen');
+      dragonDamage(pi, 25);
+      if (eliminated.has(pi)){ updateUI(); return; }
+      dragonTeleport(pi);
+      return;
+    }
+  } else {
+    log('🌿 Ная встречает своего защитника: ' + p.name + ' безнаказанно переносится.', 'win');
+    dragonTeleport(pi);
+    return;
+  }
+  checkDragonWin();
+  updateUI();
+}
+function dragonAwakening(){ if(!dragonMode || gameOver) return; const hit = []; players.forEach((pp,i)=>{ if(pp && !eliminated.has(i) && dragonSideOf(i)==='hunter'){ const v = PATH_VALUES[pp.pos]; if(typeof v === 'number' && v % 2 === 1) hit.push(i); } }); if(!hit.length){ log('🐉 Ная дышит огнём — но охотники все на чётных клетках, урона нет.'); return; } log('🐉 ПРОБУЖДЕНИЕ: Ная выдыхает огонь по нечётным клеткам!', 'pen'); hit.forEach(i=>dragonDamage(i, 25)); checkDragonWin(); updateUI(); }
+function dragonDamageFromReturn(pi, ti){ const t = players[ti]; if(!t || eliminated.has(ti)) return; try{ pst(pi,'ret',1); misEvent(pi,'ret'); }catch(e){} log('🐉 Ная перехватывает Возврат: ' + t.name + ' получает 25 HP урона вместо отправки на Старт!', 'pen'); dragonDamage(ti, 25); }
+function dragonApplyBomb(pi){ const p = players[pi]; if(dragonScales <= 0) return; const boi = dragonOuterIdx(); if(boi < 0) return; dragonScaleHp[boi] = Math.max(0, (dragonScaleHp[boi]||0) - 500); dragonSyncScales(); const gone = dragonScaleHp[boi] === 0; log('🧨 ' + p.name + ' бросает бомбу в Наю: −500 HP чешуе (' + dragonScaleHp[boi] + '/2000)' + (gone ? ' — чешуя разрушена! Осталось ' + dragonScales + '/3' : ''), 'boss'); updateDragonBadge(); if(dragonScales <= 0){ dragonWin(pi); return; } checkDragonWin(); }
+function dragonApplyElixir(pi){ if(!dragonMode) return; dragonSyncScales(); if(dragonTotalHp() >= 6000) return; let left = 500; for(let i=0;i<3;i++){ if(left <= 0) break; const hp = dragonScaleHp[i]||0; if(hp > 0 && hp < 2000){ const add = Math.min(left, 2000 - hp); dragonScaleHp[i] = hp + add; left -= add; } } dragonSyncScales(); log('🧪 ' + players[pi].name + ' лечит Наю эликсиром: +' + (500-left) + ' HP (' + dragonScales + '/3 · ' + dragonTotalHp() + '/6000)!', 'win'); updateDragonBadge(); }
+function dragonZalpFire(pi, cells){ try{ document.getElementById('mineHint').classList.remove('show'); }catch(e){} document.querySelectorAll('.cell.path').forEach(cell=>{ cell.classList.remove('mine-target'); cell.onclick = null; }); log('🔥 Огненный залп Наи: ' + cells.map(i=>('клетка '+PATH_VALUES[i])).join(', ') + '!', 'pen'); cells.forEach(ci=>{ players.forEach((pp,i)=>{ if(pp && i !== pi && !eliminated.has(i) && pp.pos === ci) dragonDamage(i, 25); }); }); checkDragonWin(); updateUI(); }
+function dragonZalpBot(pi){ const nums = []; for(let t=0;t<PATH_VALUES.length;t++){ if(typeof PATH_VALUES[t]==='number') nums.push(t); } const pick = []; while(pick.length < 3 && nums.length){ const k = Math.floor(Math.random()*nums.length); pick.push(nums.splice(k,1)[0]); } dragonZalpFire(pi, pick); }
+function dragonZalpPick(pi, idx){ if(!zalpSel) return; if(zalpSel.picks.indexOf(idx) < 0) zalpSel.picks.push(idx); if(zalpSel.picks.length >= 3){ const picks = zalpSel.picks.slice(); zalpSel = null; dragonZalpFire(pi, picks); } }
+function dragonStartZalp(pi){ if(players[pi] && players[pi].isBot){ dragonZalpBot(pi); return; } zalpSel = {pi: pi, picks: []}; try{ const mh = document.getElementById('mineHint'); if(mh){ mh.textContent = '🔥 Выберите три числовые клетки для Огненного залпа'; mh.classList.add('show'); } }catch(e){} document.querySelectorAll('.cell.path').forEach(cell=>{ const idx = parseInt(cell.dataset.index); const val = PATH_VALUES[idx]; if(typeof val === 'number'){ cell.classList.add('mine-target'); cell.onclick = function(){ dragonZalpPick(pi, idx); }; } }); }
+function dragonFinalizeRoles(){
+  players.forEach((pp,i)=>{ if(!dragonRoles[i]) dragonRoles[i] = Math.random() < 0.5 ? 'hunter' : 'dragon'; });
+  if(!players.some((pp,i)=>dragonRoles[i]==='hunter')){
+    const bots = [], others = [];
+    players.forEach((pp,i)=>{ if(!pp) return; (pp.isBot ? bots : others).push(i); });
+    let pick = bots.length ? bots[Math.floor(Math.random()*bots.length)] : -1;
+    if(pick < 0){ pick = others.length ? others[Math.floor(Math.random()*others.length)] : 0; log('🐉 В партии одни Защитники — ' + (players[pick] ? players[pick].name : 'игрок') + ' переведён в Охотники.', 'boss'); }
+    if(pick >= players.length) pick = players.length - 1;
+    dragonRoles[pick] = 'hunter';
+    log('🐉 В партии нужен хотя бы один Охотник — выпадает ' + (players[pick] ? players[pick].name : 'игрок') + '.', 'boss');
+  }
+  if(!players.some((pp,i)=>dragonRoles[i]==='dragon')){
+    const bots = [], others = [];
+    players.forEach((pp,i)=>{ if(!pp) return; (pp.isBot ? bots : others).push(i); });
+    let pick = bots.length ? bots[Math.floor(Math.random()*bots.length)] : (others.length ? others[Math.floor(Math.random()*others.length)] : players.length - 1);
+    if(pick >= players.length) pick = players.length - 1;
+    dragonRoles[pick] = 'dragon';
+    log('🐉 В партии нужен хотя бы один Защитник Наи — выпадает ' + (players[pick] ? players[pick].name : 'игрок') + '.', 'boss');
+  }
+  if(dragonRandomRoles){
+    const n = players.length; dragonRoles = new Array(n).fill('dragon'); const hunters = Math.ceil(n/2); const idxs = players.map((pp,i)=>i).sort(()=>Math.random()-0.5); for(let k=0;k<hunters;k++) dragonRoles[idxs[k]] = 'hunter';
+  }
+  const h = players.filter((pp,i)=>dragonRoles[i]==='hunter').length;
+  const rolesList = players.map((pp,i)=>((pp && pp.name) ? pp.name : 'Игрок ' + (i+1)) + ' — ' + (dragonRoles[i]==='hunter' ? '⚔️ Охотник' : '🌿 Защитник Наи')).join('; ');
+  log('🐉 Ная пробуждается на Финише! Сумма урона для удара: ' + dragonDmg + '. Роли: охотников — ' + h + ', защитников Наи — ' + (players.length - h) + '. Состав сторон: ' + rolesList + '.', 'boss');
+  updateDragonBadge();
+}
+function dragonAskRoles(){
+  const humans = []; players.forEach((pp,i)=>{ if(pp && !pp.isBot) humans.push(i); });
+  let hi = 0;
+  function next(){
+    if(hi >= humans.length){ dragonFinalizeRoles(); updateUI(); return; }
+    const i = humans[hi++];
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(25,18,8,.78);z-index:100000;display:flex;align-items:center;justify-content:center';
+    ov.innerHTML = '<div style="background:#fff7ea;border-radius:16px;padding:24px 28px;max-width:360px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-size:40px">🐉</div><h3 style="margin:8px 0">Выбор стороны</h3><p style="font-size:13px;color:#5a4a30">' + players[i].name + ', на чьей вы стороне? ⚔️ Охотники сражаются с Наей на Финише, 🌿 Защитники Наи оберегают её и лечат.</p><div style="margin-top:14px;display:flex;gap:10px;justify-content:center"><button id="dRoleH" style="padding:10px 16px;border-radius:10px;border:none;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer">⚔️ Охотник</button><button id="dRoleD" style="padding:10px 16px;border-radius:10px;border:none;background:#b45309;color:#fff;font-weight:700;cursor:pointer">🌿 Защитники Наи</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('dRoleH').onclick = function(){ dragonRoles[i] = 'hunter'; ov.remove(); next(); };
+    document.getElementById('dRoleD').onclick = function(){ dragonRoles[i] = 'dragon'; ov.remove(); next(); };
+  }
+  next();
+}
+function initDragon(){
+  if(!dragonMode) return;
+  dragonScales = 3; dragonScaleHp = [2000,2000,2000]; dragonRoles = new Array(players.length).fill(null); dragonTimer = 0; zalpSel = null;
+  dragonRollDmg();
+  if(dragonRandomRoles){ dragonFinalizeRoles(); } else { dragonAskRoles(); }
+  try{ updateDragonBadge(); }catch(e){}
+}
+// ===== конец модуля Дракон Ная =====
+(function(){ try{
+  window.__syncWinSumRow = function(){ try{
+    const el = document.getElementById('winSum'); if(!el) return;
+    const row = el.closest('label,.set-row,.settings-row') || el.parentElement || el;
+    row.style.display = ((typeof dragonMode !== 'undefined' && dragonMode) || (typeof secretMode !== 'undefined' && secretMode)) ? 'none' : '';
+  }catch(e){} };
+  document.addEventListener('click', function(){ setTimeout(window.__syncWinSumRow, 50); });
+  window.__syncWinSumRow();
+}catch(e){} })();
+</script>
+<div class="ver-badge">v78</div>
+</body>
+</html>
