@@ -4625,7 +4625,7 @@ function assignBotStrategies(){
   players.forEach(function(p, i){ if (p.isBot){ botStrategies[i] = pool[k % pool.length]; k++; } });
 }
 function botStrat(pi){ return botStrategies[pi] || 'saboteur'; }
-function botMaxMines(pi){ const st = botStrat(pi); return (st === 'racer' || st === 'economist') ? 1 : 2; }
+function botMaxMines(pi){ const st = botStrat(pi); return st === 'saboteur' ? 4 : 3; }
 function botStratName(pi){
   const st = STRAT_POOL.find(function(x){ return x.id === botStrat(pi); });
   return st ? (st.name + ' — ' + st.desc) : 'по ситуации';
@@ -4679,41 +4679,51 @@ function botShopThink(pi){
   if (ab.taxBlockTurns > 0) return null;
   const dist = goalSum() - p.sum;
   const ok = (cost) => walletOf(p) - cost >= (econCred?15:450);
+  // Мины на поле считаем сразу: чужие и свои
+  let foreignMines = 0, myMinesPre = 0;
+  Object.values(mines).forEach(o => { if (o === pi) myMinesPre++; else foreignMines++; });
   if (dragonMode){
     const drole = dragonRoles[pi] || 'hunter';
-    let myMinesD = 0; Object.values(mines).forEach(o=>{ if(o===pi) myMinesD++; });
     if (drole==='dragon'){
       if (dragonScales < 3 && ok(40) && Math.random() < 0.6) return 'dragonElixir';
       if (dragonScales > 0 && ok(70) && Math.random() < 0.5) return 'dragonZalp';
-      if (!ab.sapper && ok(60) && Math.random() < 0.4) return 'sapper';
-      if (myMinesD < 2 && ok(30) && Math.random() < 0.4) return 'mine';
+      if (foreignMines > 0 && !ab.sapper && ok(60)) return 'sapper';
+      if (myMinesPre < botMaxMines(pi) && ok(30) && Math.random() < 0.4) return 'mine';
       return null;
     }
     const distB = (finishIdx - p.pos + PATH_VALUES.length) % PATH_VALUES.length;
     if (dragonScales > 0 && distB <= 3 && ok(50)) return 'dragonBomb';
-    if (myMinesD < 2 && ok(30) && Math.random() < 0.5) return 'mine';
+    if (foreignMines > 0 && !ab.sapper && ok(60) && Math.random() < 0.7) return 'sapper';
+    if (myMinesPre < botMaxMines(pi) && ok(30) && Math.random() < 0.5) return 'mine';
     return null;
   }
   if (inPoliceMode[pi] && !ab.token && ok(30)) return 'token';
   const hpThresh = (botDifficulty === 'hard' && botStrat(pi) === 'tank') ? 85 : 75;
   if ((p.health || 100) <= hpThresh && ok(35)) return 'firstaid';
-  const stPre = botStrat(pi);
-  const wantAggro = (botDifficulty !== 'hard') || stPre === 'saboteur' || botStrongThreat(pi);
-  const thrTgt = (botDifficulty === 'hard' && wantAggro) ? botThreatTarget(pi) : -1;
-  if (thrTgt >= 0){
+  const st = botStrat(pi);
+  // 📊 Оценка соперников: кто лидирует и насколько он опасен
+  let leaderDist = Infinity, leaderIdx = -1;
+  players.forEach((r, i) => { if (i === pi || eliminated.has(i)) return; const d = goalSum() - r.sum; if (d < leaderDist){ leaderDist = d; leaderIdx = i; } });
+  const L = PATH_VALUES.length;
+  const leaderFinDist = leaderIdx >= 0 ? (finishIdx - players[leaderIdx].pos + L) % L : 99;
+  const threatNearFinish = leaderDist <= 300 || leaderFinDist <= 4 || botStrongThreat(pi);
+  // 💣 Реакция №1: чужие мины на поле — первым делом Сапёр
+  if (foreignMines > 0 && !ab.sapper && ok(60)) return 'sapper';
+  // 🎯 Реакция №2: соперник близко к Финишу — возврат или заморозка (резерв тратим при реальной угрозе)
+  if (threatNearFinish){
     const tInv = (inventory[pi] || []);
     if (tInv.indexOf('return') < 0 && tInv.indexOf('freeze') < 0){
-      const tDist2 = (finishIdx - players[thrTgt].pos + PATH_VALUES.length) % PATH_VALUES.length;
-      const reserve = econCred ? (tDist2 <= 3 ? 0 : 15) : (tDist2 <= 3 ? 60 : 450);
+      const reserve = econCred ? (leaderFinDist <= 3 ? 0 : 15) : (leaderFinDist <= 3 ? 60 : 450);
       if (walletOf(p) - 45 >= reserve) return Math.random() < 0.5 ? 'freeze' : 'return';
-    } else {
-      // помеха уже на панели — докупаем мину на путь угрозы
-      let myMinesT = 0; Object.values(mines).forEach(o => { if (o === pi) myMinesT++; });
-      if (myMinesT < 2 && ok(30)) return 'mine';
+    } else if (myMinesPre < botMaxMines(pi) && ok(30)) {
+      return 'mine'; // помеха уже на панели — усиливаем миной на путь угрозы
     }
   }
-  let myMinesPre = 0; Object.values(mines).forEach(o => { if (o === pi) myMinesPre++; });
-  const st = botStrat(pi);
+  // 🛡 Реакция №3: Защита на себя — чтобы соперник не отбросил и не заморозил
+  if ((threatNearFinish || leaderDist <= 450) && !ab.protect && ok(65)) return 'protect';
+  // 💥 Свои мины: копит и ставит любая стратегия, не только Саботажник
+  const mineChance = (botDifficulty === 'hard') ? 0.7 : 0.5;
+  if (myMinesPre < botMaxMines(pi) && ok(30) && Math.random() < mineChance) return 'mine';
   // 🏁 Гонщик: копит жетоны хода и Точный шаг для рывка к Финишу
   if (botDifficulty === 'hard' && st === 'racer' && !dragonMode){
     if (!inPoliceMode[pi] && (plus1Bonus[pi] || 0) < 2 && dist > 60 && ok(25)) return 'moveToken';
@@ -4724,10 +4734,9 @@ function botShopThink(pi){
     if (ab.taxTurns > 0 && (inventory[pi] || []).indexOf('revizor') < 0 && ok(75)) return 'revizor';
     if (walletOf(p) >= (econCred?110:320)) return dist > 400 ? 'tax' : 'block';
   }
-  if (botDifficulty === 'hard' && myMinesPre < botMaxMines(pi) && ok(30) && (stPre === 'saboteur' || thrTgt >= 0 || botStrongThreat(pi))) return 'mine';
-  // 🛡 Танк: Броня и Защита в приоритете, аптечка раньше
-  if (botDifficulty === 'hard' && st === 'tank' && (p.health >= 85 || botStrongThreat(pi)) && !(abilities[pi] && abilities[pi].armorTurns > 0) && ok(25)) return 'armor';
-  if (p.health >= 90 && !(abilities[pi] && abilities[pi].armorTurns > 0) && (botDifficulty !== 'hard' || thrTgt < 0) && ok(25)) return 'armor';
+  // 🛡 Танк: Броня в приоритете, аптечка раньше
+  if (botDifficulty === 'hard' && st === 'tank' && (p.health >= 85 || threatNearFinish) && !(abilities[pi] && abilities[pi].armorTurns > 0) && ok(25)) return 'armor';
+  if (p.health >= 90 && !(abilities[pi] && abilities[pi].armorTurns > 0) && ok(25) && Math.random() < 0.7) return 'armor';
   const noRevInInv = (inventory[pi] || []).indexOf('revizor') < 0;
   if (ab.taxTurns > 0 && ab.revizorActive === 0 && noRevInInv && ok(75)) return 'revizor';
   if (botDifficulty === 'hard' && ab.revizorActive === 0 && noRevInInv){
@@ -4736,15 +4745,7 @@ function botShopThink(pi){
     if (maxTaxLvl >= 200 && ok(75)) return 'revizor';
   }
   if (ab.taxTurns > 0 && (savings[pi]||0) < 400 && ok(60)) return 'deposit';
-  let leaderDist = Infinity;
-  players.forEach((r, i) => { if (i !== pi && !eliminated.has(i)) leaderDist = Math.min(leaderDist, goalSum() - r.sum); });
-  if (leaderDist <= 300 && (inventory[pi] || []).indexOf('return') < 0 && (inventory[pi] || []).indexOf('freeze') < 0 && ok(45)) return Math.random() < 0.5 ? 'freeze' : 'return';
-  let foreignMines = 0, myMines = 0;
-  Object.values(mines).forEach(o => { if (o === pi) myMines++; else foreignMines++; });
-  if (foreignMines > 0 && !ab.sapper && ok(60)) return 'sapper';
-  if (myMines < 2 && ok(30)) return 'mine';
-  if (p.trapUnlocked && myMines < 1 && ok(45) && Math.random() < 0.5) return 'trap';
-  if (leaderDist <= 400 && !ab.protect && ok(65)) return 'protect';
+  if (p.trapUnlocked && myMinesPre < 1 && ok(45) && Math.random() < 0.5) return 'trap';
   if (walletOf(p) >= (econCred?150:650) && ok(65)) return dist > 400 ? 'tax' : 'block';
   if (!inPoliceMode[pi] && (plus1Bonus[pi] || 0) === 0 && walletOf(p) >= (econCred?60:530) && dist > 60 && ok(25)) return 'moveToken';
   return null;
